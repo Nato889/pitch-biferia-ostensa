@@ -48,15 +48,35 @@
   }
   window.__libroPose=function(t){ pose(t); renderer.render(scene,cam); };
   window.__libroSet=function(c,ang){ book.position.set(c.tx||0,0,c.tz||0); book.rotation.set(-c.rx*DEG,c.ry*DEG,-c.rz*DEG,'XYZ'); book.scale.setScalar(c.s||1); for(var k=0;k<leaves.length;k++){ leaves[k].rotation.y=ang[k]*DEG; leaves[k].position.z=0; } cv.style.opacity=1; renderer.render(scene,cam); };
-  var t0=null, raf=0;
+  /* El reloj del 3D se ancla al momento en que la pantalla se prende (igual que las hojas planas de adelante, que van por CSS).
+     Así, si la compu es lenta y tarda en dibujar los primeros cuadros, el librito se saltea cuadros en vez de atrasarse. */
+  var t0=null, raf=0, onAt=null, wasOn=false, nf=0, tAcc=0, last=0, low=false;
+  if(slide&&window.MutationObserver){
+    new MutationObserver(function(){ var o=slide.classList.contains('on'); if(o&&!wasOn){ onAt=performance.now(); nf=0; tAcc=0; last=0; } wasOn=o; }).observe(slide,{attributes:true,attributeFilter:['class']});
+    wasOn=slide.classList.contains('on'); if(wasOn) onAt=performance.now();
+  }
+  /* precalentamiento: sube las texturas a la placa de video antes de entrar a la pantalla, para que no se trabe al empezar */
+  function warm(){ if(slide&&slide.classList.contains('on')) return; try{ pose(0); renderer.render(scene,cam); }catch(e){} }
+  setTimeout(warm,1500); setTimeout(warm,4000);
+  function frame(tt){
+    var t=tt>CFG.lt?CFG.lt:tt;
+    pose(t);
+    /* al terminar el hojeo, el librito (tal cual se ve, con toda su silueta y las hojas de atrás) se inclina un poco hacia la izquierda, como si se cayera, y rebota.
+       Se mueve el lienzo entero, no el libro 3D, para que no cambie lo que se ve: la forma queda igual. */
+    var e=tt-CFG.lt-.25, f=0; if(e>0) f=1-Math.exp(-5.5*e)*Math.cos(13*e);
+    var ph=cv.closest('.ph1')||cv; ph.style.transformOrigin='990px 1000px'; ph.style.transform=f?('translateX('+(-70*f).toFixed(2)+'px) rotate('+(-4.5*f).toFixed(3)+'deg)'):'none';
+    renderer.render(scene,cam);
+  }
+  window.__libroFrame=frame;
   function loop(now){
     raf=requestAnimationFrame(loop);
     if(window.__libroFrozen) return;
     var on=slide&&slide.classList.contains('on');
     if(!on){ t0=null; return; }
-    if(t0===null) t0=now;
-    var t=(now-t0)/1000; if(t>CFG.lt) t=CFG.lt;
-    pose(t); renderer.render(scene,cam);
+    if(t0===null) t0=(onAt!==null&&onAt<=now)?onAt:now;
+    frame((now-t0)/1000);
+    /* si los primeros cuadros van lentos (placa de video integrada, pantalla retina), baja la resolución del 3D */
+    if(!low&&nf<45){ if(last){ tAcc+=now-last; } last=now; nf++; if(nf===45&&tAcc/44>26&&renderer.getPixelRatio()>1){ low=true; renderer.setPixelRatio(1); renderer.setSize(W,H,false); } }
   }
   raf=requestAnimationFrame(loop);
 })();
