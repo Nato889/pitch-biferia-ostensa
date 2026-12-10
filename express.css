@@ -540,3 +540,8 @@ body.nologo #hud img{visibility:hidden}
 .dvd-stage.inv{background:#332e34!important}.dvd-stage{transition:background .12s}
 
 .dvd-txt{position:absolute;left:0;top:0;width:100%;height:100%;z-index:6;opacity:0;transition:opacity .25s ease;pointer-events:none}
+
+/* modo liviano (placa de video integrada): sin bucles decorativos, sin sombras filtradas ni sombras grandes en las hojas */
+html.lite .slide.on .fx{--lp:knone}
+html.lite .slide .ph2 img.ab,html.lite .slide .ph2 .ab{filter:none!important}
+html.lite .libro .bk img{box-shadow:none!important}
