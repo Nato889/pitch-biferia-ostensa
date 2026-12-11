@@ -386,9 +386,11 @@ body.nologo #hud img{visibility:hidden}
 .tvleg{position:absolute;top:950px;width:150px;height:46px;background:#1d1a1e;clip-path:polygon(0 0,100% 0,88% 100%,12% 100%);box-shadow:inset 0 0 0 3px #3a353b}
 
 /* La pregunta: breve inversión de colores (a los 5 s dura 1 s y vuelve al original) */
-.slide.on .bleed.inv-bg{animation:invbg 1s steps(1,end) 5s}
-.slide.on .cfd{animation:invd 1s steps(1,end) 5s}
-.slide.on .cfl{animation:invl 1s steps(1,end) 5s}
+.bleed.inv-bg:after{content:"";position:absolute;inset:0;background:#f0eee4;opacity:0;pointer-events:none}
+.slide.on .bleed.inv-bg:after{animation:invov 1s steps(1,end) 11s}
+@keyframes invov{0%{opacity:1}99.9%{opacity:1}100%{opacity:0}}
+.slide.on .cfd{animation:invd 1s steps(1,end) 11s}
+.slide.on .cfl{animation:invl 1s steps(1,end) 11s}
 @keyframes invbg{0%{background:#f0eee4}99.9%{background:#f0eee4}100%{background:#332e34}}
 @keyframes invd{0%{opacity:1}99.9%{opacity:1}100%{opacity:0}}
 @keyframes invl{0%{opacity:0}99.9%{opacity:0}100%{opacity:1}}
@@ -545,3 +547,8 @@ body.nologo #hud img{visibility:hidden}
 html.lite .slide.on .fx{--lp:knone}
 html.lite .slide .ph2 img.ab,html.lite .slide .ph2 .ab{filter:none!important}
 html.lite .libro .bk img{box-shadow:none!important}
+
+/* La pregunta: la plantita del emprendedor crece de chiquita a su tamaño, en pasos (como píxeles) */
+.plt{transform-origin:81.5% 75%}
+.slide.on .plt{animation:crece 2.4s steps(8,end) 7.4s both}
+@keyframes crece{from{transform:scale(.08)}to{transform:scale(1)}}
