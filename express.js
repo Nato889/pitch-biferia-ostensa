@@ -1,5 +1,6 @@
 /* BioFeria · El hecho · EXPRESS — motor de pantallas */
 (function(){
+  if(/[?&]etiquetas/.test(location.search)) document.documentElement.classList.add('pn-on');   /* ?etiquetas muestra las etiquetas amarillas con el número */
   var slides=[].slice.call(document.querySelectorAll('.slide')), N=slides.length, cur=-1, t0=null;
   var root=document.documentElement;
   var cnt=document.getElementById('cnt'), tm=document.getElementById('tm');

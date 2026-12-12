@@ -555,3 +555,14 @@ html.lite .libro .bk img{box-shadow:none!important}
 
 /* pantalla «La pregunta»: al irse (mientras entra la siguiente) no se vuelven a ver los signos de pregunta; quedan solo los tres ositos, sin encimarse */
 .slide[data-t="La pregunta"].out .qb,.slide[data-t="La pregunta"].out .qs{display:none}
+
+/* etiquetas amarillas con el número de pantalla: ocultas (se ven solo si se abre con ?etiquetas) */
+.slide .pn{display:none!important}
+html.pn-on .slide .pn{display:flex!important}
+
+/* el contador gris de la esquina también oculto: no puede verse ningún número (se ve en la pestaña). Con ?etiquetas vuelve */
+#cnt{display:none}
+html.pn-on #cnt{display:inline}
+
+/* al irse una pantalla cuyo video de arranque ya se había apagado (.vo), no vuelve a aparecer debajo mientras entra la siguiente (pantalla «Los objetos») */
+.slide.out .bleed.vo{opacity:0!important}
