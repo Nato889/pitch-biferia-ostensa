@@ -552,3 +552,6 @@ html.lite .libro .bk img{box-shadow:none!important}
 .plt{transform-origin:81.5% 75%}
 .slide.on .plt{animation:crece 2.4s steps(8,end) 7.4s both}
 @keyframes crece{from{transform:scale(.08)}to{transform:scale(1)}}
+
+/* pantalla «La pregunta»: al irse (mientras entra la siguiente) no se vuelven a ver los signos de pregunta; quedan solo los tres ositos, sin encimarse */
+.slide[data-t="La pregunta"].out .qb,.slide[data-t="La pregunta"].out .qs{display:none}

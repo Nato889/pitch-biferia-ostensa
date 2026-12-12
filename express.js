@@ -314,7 +314,11 @@
             v.setAttribute('src',v.dataset.src);
             if(v.dataset.src2){ v.addEventListener('error',function(){ if(v.getAttribute('src')!==v.dataset.src2){ v.setAttribute('src',v.dataset.src2); try{v.load();}catch(e){} var q=v.play(); if(q&&q.catch) q.catch(function(){}); } },{once:true}); }
           }
-          v.muted=v.dataset.autosound!=='1';
+          var _want=v.dataset.autosound==='1'; v.muted=!_want;
+          /* un video con segundo de arranque (data-start) no suena hasta estar ya parado en ese segundo: así no se escucha el principio del archivo mientras busca */
+          if(v.dataset.start&&_want){ v.muted=true; clearInterval(v._ck); var _st=parseFloat(v.dataset.start)||0, _t0=Date.now();
+            v._ck=setInterval(function(){ if(slides[cur]!==s){ clearInterval(v._ck); return; } var near=Math.abs(v.currentTime-_st)<1.2&&v.readyState>=2;
+              if(near||Date.now()-_t0>4000){ clearInterval(v._ck); if(near) v.muted=false; } else if(v.readyState>=1&&!v.seeking&&Math.abs(v.currentTime-_st)>=1.2){ try{v.currentTime=_st;}catch(e){} } },40); }
           if(v.dataset.autosound==='1') v.volume=Math.min(1,Math.max(0,isNaN(parseFloat(v.dataset.vol))?1:parseFloat(v.dataset.vol)));
           try{v.currentTime=parseFloat(v.dataset.start||0);}catch(e){}
           if(v.dataset.next==='1') v.onended=function(){ if(cur===k) next(); };
@@ -668,7 +672,7 @@
     var old=cur; cur=i;
     slides.forEach(function(s,k){
       if(k===i){ s.classList.remove('out'); s.classList.add('on'); }
-      else if(k===old){ s.classList.remove('on'); s.classList.add('out'); clearTimeout(s._t); s._t=setTimeout(function(){s.classList.remove('out');},950); }
+      else if(k===old){ s.classList.remove('on'); s.classList.add('out'); [].forEach.call(s.querySelectorAll('video,audio'),function(m){ try{ m.muted=true; }catch(e){} }); /* la pantalla que se va se queda en pantalla un instante, pero SIN sonido */ clearTimeout(s._t); s._t=setTimeout(function(){s.classList.remove('out');},950); }
       else{ s.classList.remove('on','out'); }
     });
     document.body.classList.toggle('clean',slides[i].classList.contains('clean'));document.body.classList.toggle('nologo',slides[i].classList.contains('nologo'));document.body.dataset.tone=slides[i].classList.contains('tone-b')?'b':'a';
@@ -681,6 +685,8 @@
     media(i);
     if(i>0&&t0===null){ t0=Date.now(); }
     try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+    /* el número y el nombre de la pantalla van en el título de la pestaña (solo lo ve quien expone si comparte la pestaña, no el público) */
+    try{ document.title=String(i+1).padStart(2,'0')+' · '+(slides[i].dataset.t||''); }catch(e){}
   }
   function next(){ go(cur+1); } function prev(){ go(cur-1); }
 
