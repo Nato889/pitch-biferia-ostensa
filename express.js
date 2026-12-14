@@ -384,8 +384,10 @@
         clearInterval(au._fd);
         if(on){
           if(!au.getAttribute('src')) au.setAttribute('src',au.dataset.src);
-          au.loop=true; au.volume=0; try{au.currentTime=0;}catch(e){}
-          var pp=au.play(); if(pp&&pp.catch) pp.catch(function(){});
+          au.loop=!au.dataset.noloop; au.muted=false; au.volume=0; try{au.currentTime=0;}catch(e){}
+          au._t0=Date.now(); var pp=au.play();
+          /* si el navegador bloquea el audio (por ejemplo, al recargar directo en esta pantalla), arranca con la primera tecla o clic, ya en el segundo que corresponde */
+          if(pp&&pp.catch) pp.catch(function(){ var retry=function(){ document.removeEventListener('keydown',retry,true); document.removeEventListener('pointerdown',retry,true); if(slides[cur]!==s) return; var el=(Date.now()-au._t0)/1000; if(au.dataset.noloop&&el>=(au.duration||36)) return; try{au.currentTime=au.dataset.noloop?el:0;}catch(e){} var q=au.play(); if(q&&q.catch) q.catch(function(){}); }; document.addEventListener('keydown',retry,true); document.addEventListener('pointerdown',retry,true); });
           var tv=Math.min(1,Math.max(0,parseFloat(au.dataset.vol)||.2));
           au._fd=setInterval(function(){ if(au.volume<tv-.01) au.volume=Math.min(tv,au.volume+.02); else clearInterval(au._fd); },100);
         }else{ au.pause(); }
